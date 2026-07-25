@@ -1,5 +1,6 @@
 import streamlit as st
 import pandas as pd
+from datetime import datetime
 
 from database.database import (
     create_sales_table,
@@ -28,6 +29,17 @@ from utils.reports import (
 )
 
 # ---------------------------------
+# Load CSS
+# ---------------------------------
+
+def load_css():
+    with open("assets/style.css") as f:
+        st.markdown(
+            f"<style>{f.read()}</style>",
+            unsafe_allow_html=True
+        )
+
+# ---------------------------------
 # Page Configuration
 # ---------------------------------
 
@@ -36,6 +48,8 @@ st.set_page_config(
     page_icon="📊",
     layout="wide"
 )
+
+load_css()
 
 # ---------------------------------
 # Database Setup
@@ -78,8 +92,21 @@ for column in numeric_columns:
 sales_df = sales_df.fillna(0)
 
 # ---------------------------------
-# Sidebar Filters
+# Sidebar
 # ---------------------------------
+
+st.sidebar.title("📊 Sales Dashboard")
+
+st.sidebar.markdown("---")
+
+st.sidebar.write("### Navigation")
+
+st.sidebar.write("✔ KPI Dashboard")
+st.sidebar.write("✔ Charts")
+st.sidebar.write("✔ Dataset")
+st.sidebar.write("✔ Export Reports")
+
+st.sidebar.markdown("---")
 
 st.sidebar.header("🔍 Filters")
 
@@ -126,35 +153,33 @@ if selected_product != "All":
     filtered_df = filtered_df[
         filtered_df["Product"] == selected_product
     ]
-
 # ---------------------------------
-# Title
+# Dashboard Header
 # ---------------------------------
 
-st.title("📊 Sales Analytics Dashboard")
+st.markdown("""
+# 📊 Sales Analytics Dashboard
 
-st.write("""
-Welcome to the Sales Analytics Dashboard.
+### Business Intelligence Dashboard using Streamlit & SQLite
 
-✅ Analyze Sales Performance
-
-✅ Monitor Business KPIs
-
-✅ Visualize Sales Trends
-
-✅ Filter Data by Region and Category
-
-✅ Export Reports
+Analyze sales performance, monitor KPIs, visualize trends, and export reports.
 """)
+
+st.caption(
+    f"Last Updated: {datetime.now().strftime('%d %B %Y %I:%M %p')}"
+)
 
 st.info(
     f"📍 Region: {selected_region} | "
     f"🛍 Category: {selected_category} | "
     f"📦 Product: {selected_product}"
 )
+
 # ---------------------------------
 # KPI Dashboard
 # ---------------------------------
+
+st.markdown("---")
 
 st.subheader("📈 Business KPI Dashboard")
 
@@ -202,88 +227,105 @@ with col6:
 # Database Summary
 # ---------------------------------
 
+st.markdown("---")
+
 st.subheader("📊 Database Summary")
 
 col1, col2, col3 = st.columns(3)
 
 with col1:
     st.metric(
-        "Total Records",
+        "📄 Total Records",
         len(filtered_df)
     )
 
 with col2:
     st.metric(
-        "Categories",
+        "📂 Categories",
         filtered_df["Category"].nunique()
     )
 
 with col3:
     st.metric(
-        "Regions",
+        "🌍 Regions",
         filtered_df["Region"].nunique()
     )
-
 # ---------------------------------
 # Sales Dataset
 # ---------------------------------
+
+st.markdown("---")
 
 st.subheader("📋 Sales Dataset")
 
 st.dataframe(
     filtered_df,
-    use_container_width=True
+    use_container_width=True,
+    height=500
 )
 
 # ---------------------------------
 # Sales Analytics Charts
 # ---------------------------------
 
+st.markdown("---")
+
 st.subheader("📈 Sales Analytics")
 
 # Sales Trend
+
 st.plotly_chart(
     sales_trend(filtered_df),
     use_container_width=True
 )
 
 # Region & Category Charts
+
 col1, col2 = st.columns(2)
 
 with col1:
+
     st.plotly_chart(
         sales_by_region(filtered_df),
         use_container_width=True
     )
 
 with col2:
+
     st.plotly_chart(
         sales_by_category(filtered_df),
         use_container_width=True
     )
 
 # Top Products Chart
+
 st.plotly_chart(
     top_products(filtered_df),
     use_container_width=True
 )
+
 # ---------------------------------
 # Data Types
 # ---------------------------------
 
+st.markdown("---")
+
 st.subheader("📌 Data Types")
 
+datatype_df = pd.DataFrame({
+    "Column": filtered_df.columns,
+    "Data Type": filtered_df.dtypes.astype(str).values
+})
+
 st.dataframe(
-    pd.DataFrame({
-        "Column": filtered_df.columns,
-        "Data Type": filtered_df.dtypes.astype(str).values
-    }),
+    datatype_df,
     use_container_width=True
 )
-
 # ---------------------------------
 # Export Reports
 # ---------------------------------
+
+st.markdown("---")
 
 st.subheader("📤 Export Reports")
 
@@ -321,8 +363,22 @@ st.markdown("---")
 
 st.markdown(
     """
-    **Sales Analytics Dashboard**
-
-    Built using **Python, Streamlit, SQLite, Pandas, and Plotly**.
-    """
+    <div style="text-align:center; color:gray;">
+        <h4>📊 Sales Analytics Dashboard</h4>
+        <p>
+            Built using <b>Python</b> •
+            <b>Streamlit</b> •
+            <b>SQLite</b> •
+            <b>Pandas</b> •
+            <b>Plotly</b>
+        </p>
+    </div>
+    """,
+    unsafe_allow_html=True
 )
+
+# ---------------------------------
+# Success Message
+# ---------------------------------
+
+st.success("✅ Dashboard loaded successfully!")
